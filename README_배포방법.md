@@ -46,4 +46,4 @@
 
 - 문항 데이터(500문항)와 배너 이미지 2종이 모두 `index.html` 안에 들어 있어, 배포 후 따로 챙길 파일은 없습니다. 수강생의 오답노트·북마크·점수 기록은 각자 브라우저에 저장됩니다.
 - 배너 클릭 이동 주소는 `index.html` 안 `AD_CONFIG` 의 `banners.*.url` 입니다(현재 두 배너 모두 `tel:01084485815`).
-- `index.html` 의 소셜 공유 썸네일 설정(`og:image`)은 `assets/og-image.png` 를 가리키지만 이 패키지에는 해당 이미지가 없어, 카카오톡·네이버 공유 시 썸네일만 빠집니다(사이트 동작과는 무관). 1200×630 썸네일을 나중에 `assets/og-image.png` 로 넣으면 표시됩니다.
+- `index.html` 의 소셜 공유 썸네일(`og:image`·`twitter:image`)은 `assets/og-image.png`(1200×630 PNG)를 절대 URL(`https://danfpv.github.io/uavdrone.2019/assets/og-image.png`)로 가리킵니다. 이미 카카오톡 등에 링크를 공유한 적이 있으면, 카카오 개발자 도구의 공유 디버거에서 캐시를 초기화하면 새 썸네일이 바로 보입니다.
