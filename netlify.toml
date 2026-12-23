@@ -1,0 +1,33 @@
+# 청년항공 드론 필기 CBT — Netlify 배포 설정
+# 정적 단일 파일 사이트: 별도 빌드 없이 이 폴더를 그대로 배포합니다.
+
+[build]
+  publish = "."
+
+# 단일 페이지 앱: 없는 경로는 모두 index.html로 200 응답
+# (index.html 안의 앱이 #/home 같은 해시 라우팅으로 화면을 그립니다.
+#  실제로 존재하는 파일은 이 리다이렉트보다 우선해서 그대로 서빙됩니다.)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# 기본 보안 헤더
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=(), payment=()"
+    Cross-Origin-Opener-Policy = "same-origin"
+    Strict-Transport-Security = "max-age=31536000"
+    # 단일 파일(인라인 CSS/JS)과 data: 배너 이미지를 허용하고,
+    # 나중에 애드센스·애드핏을 켤 때 필요한 스크립트 출처도 미리 허용해 둡니다.
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://t1.daumcdn.net https://*.daumcdn.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+
+# index.html은 항상 최신본을 받도록 캐시하지 않음
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
