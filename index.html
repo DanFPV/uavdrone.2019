@@ -2153,7 +2153,8 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       case "practice-set": {
         var s = t.getAttribute("data-set");
         var plabel = VTOL_META[s] ? (VTOL_META[s].code + " 연습") : (UNIT_META[s] ? (UNIT_META[s].code + " " + UNIT_META[s].title + " 연습") : (s + "형 연습"));
-        startPractice((BY_SET[s] || []).map(function (q) { return q.id; }), plabel, "practice-set");
+        var pset = BY_SET[s] || VTOL_BY_SET[s] || [];
+        startPractice(pset.map(function (q) { return q.id; }), plabel, "practice-set");
         break;
       }
       case "practice-new":
