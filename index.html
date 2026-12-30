@@ -15,15 +15,15 @@
   <meta property="og:title" content="청년항공 드론 필기 교육 CBT - 드론의 모든 것!" />
   <meta property="og:description" content="초경량비행장치 무인멀티콥터 조종자 필기 대비! A~E형 200 + 단원별 300 = 500문항 + 무인수직이착륙기(VTOL) A~D형 160문항 · 실전 50분 타이머 · 즉시 채점·해설 · 오답노트 · 오프라인 풀이" />
   <meta property="og:url" content="https://danfpv.github.io/uavdrone.2019/" />
-  <meta property="og:image" content="https://danfpv.github.io/uavdrone.2019/assets/og-image.png?v=2" />
-  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image" content="https://danfpv.github.io/uavdrone.2019/og-image-v2.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:locale" content="ko_KR" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="청년항공 드론 필기 교육 CBT - 드론의 모든 것!" />
   <meta name="twitter:description" content="초경량비행장치 무인멀티콥터 조종자 필기 500문항 + 무인수직이착륙기(VTOL) 160문항 CBT — 실전 50분 · 즉시 채점·해설" />
-  <meta name="twitter:image" content="https://danfpv.github.io/uavdrone.2019/assets/og-image.png?v=2" />
+  <meta name="twitter:image" content="https://danfpv.github.io/uavdrone.2019/og-image-v2.jpg" />
   <link rel="icon" type="image/png" sizes="64x64" href="assets/logo-64.png?v=1" />
   <link rel="apple-touch-icon" sizes="180x180" href="assets/logo-180.png?v=1" />
   <link rel="canonical" href="https://danfpv.github.io/uavdrone.2019/" />
@@ -40,6 +40,7 @@
         "name": "청년항공 드론 필기 교육 CBT",
         "url": "https://danfpv.github.io/uavdrone.2019/",
         "description": "초경량비행장치 무인멀티콥터 500문항과 무인수직이착륙기(VTOL) 160문항 무료 모의고사·기출 연습 CBT",
+        "image": "https://danfpv.github.io/uavdrone.2019/og-image-v2.jpg",
         "inLanguage": "ko-KR",
         "publisher": { "@id": "https://danfpv.github.io/uavdrone.2019/#organization" }
       },
@@ -83,6 +84,7 @@
   --warn: #d98a00;
   --warn-bg: #fff5dd;
   --brand: #1e56e6;
+  --accent: #2563eb;
 
   --shadow-sm: 0 1px 2px rgba(10, 25, 70, .06), 0 2px 8px rgba(10, 25, 70, .05);
   --shadow-md: 0 8px 26px rgba(10, 25, 70, .10);
@@ -114,6 +116,7 @@ html[data-theme="dark"] {
   --warn: #fbbf24;
   --warn-bg: #3a2c0c;
   --brand: #5b8cff;
+  --accent: #7aa2ff;
 
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .35);
   --shadow-md: 0 10px 30px rgba(0, 0, 0, .45);
@@ -582,8 +585,20 @@ html[data-theme="dark"] .ad-banner { box-shadow: 0 4px 16px rgba(0, 0, 0, .5); }
 .review-status { font-weight: 800; font-size: 13px; ... }
 .review-status.ok { color: var(--ok); }
 .review-status.bad { color: var(--bad); }
-.explain-box { margin-top: 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); padding: 14px 16px; font-size: 14.5px; line-height: 1.7; color: var(--text-2); white-space: pre-wrap; }
+.explain-box { margin-top: 14px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); padding: 16px 18px; font-size: 15px; line-height: 1.85; color: var(--text-2); word-break: keep-all; overflow-wrap: anywhere; white-space: normal; }
 .explain-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-weight: 800; font-size: 13px; color: var(--text); }
+.exp-p { margin: 0 0 8px; }
+.exp-p:last-child { margin-bottom: 0; }
+.exp-li { position: relative; padding-left: 14px; margin: 5px 0; line-height: 1.7; }
+.exp-li::before { content: "•"; position: absolute; left: 2px; top: 0; color: var(--accent, #2563eb); font-weight: 800; }
+.exp-li.num, .exp-li.circ { padding-left: 0; }
+.exp-li.num::before, .exp-li.circ::before { content: none; }
+.exp-note { margin-top: 10px; padding: 10px 12px; border-radius: 8px; border-left: 3px solid var(--accent, #2563eb); background: rgba(37,99,235,.06); font-size: 13.5px; line-height: 1.7; }
+.exp-sub { margin-top: 12px; margin-bottom: 4px; font-weight: 800; font-size: 13px; color: var(--text); }
+.exp-sub:first-child { margin-top: 0; }
+.exp-ref { margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 12.5px; line-height: 1.65; color: var(--muted); }
+html[data-theme="dark"] .exp-note { background: rgba(91,140,255,.16); }
+html[data-theme="dark"] .exp-ref { color: #97a8cf; }
 .explain-src { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--muted); }
 .explain-src.ai { background: #eef2ff; color: #4c5fd7; border-color: transparent; }
 html[data-theme="dark"] .explain-src.ai { background: #1b2558; color: #aab8ff; }
@@ -966,6 +981,156 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
     });
+  }
+  /* ---------- 해설 가독성 포맷터 ----------
+     원본 해설 문자열의 글자·수치·정답 번호는 그대로 두고,
+     문장 끝 마침표 뒤 띄어쓰기 / 항목 하이픈·번호 목록 줄바꿈 / ※·* 참고 박스 /
+     VTOL [오답 포인트]·[근거] 블록만 정리해 HTML로 출력한다. */
+  var _feSep = "\u0003", _feNum = "\u0004", _feSent = "\u0005";
+  function _feEsc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  // 한글 + '.'(+ 닫는 따옴표) 뒤 공백에서 문장 분리. 'p.7 가. 2)' 같은 교재 쪽수 표기는 제외.
+  function _feSentences(s) {
+    var out = [], last = 0, m, re = /([가-힣]+)\.(?:[”’」"])?\s+/g;
+    while ((m = re.exec(s))) {
+      var token = m[1];
+      var before = s.slice(0, m.index);
+      var cut = m.index + m[0].length;
+      var after = s.slice(cut);
+      if (token.length === 1 && (/p\.\d+\s+$/.test(before) || /^\d{1,2}\)/.test(after))) continue; // p.7 가. / 나. 2) 인용 표기
+      out.push(s.slice(last, cut));
+      last = cut;
+    }
+    if (last < s.length) out.push(s.slice(last));
+    return out;
+  }
+  // ※ 또는 '*' 참고 표시를 note 조각으로 분리
+  function _feSplitNotes(line) {
+    var res = [], rest = line;
+    function findStar(str, from) {
+      var re = /\*(?=[ \t])/g; re.lastIndex = from;
+      var m = re.exec(str);
+      return m ? m.index : -1;
+    }
+    while (rest.length) {
+      var iNote = rest.indexOf("※");
+      var iStar = findStar(rest, 0);
+      var next = -1, isStar = false;
+      if (iNote >= 0 && (iStar < 0 || iNote <= iStar)) next = iNote;
+      else if (iStar >= 0) { next = iStar; isStar = true; }
+      if (next < 0) { res.push({ kind: "text", text: rest }); break; }
+      if (next > 0) res.push({ kind: "text", text: rest.slice(0, next) });
+      var noteRest = rest.slice(next);
+      var end = noteRest.length;
+      var si = noteRest.indexOf(_feSep, 1);
+      if (si >= 0 && si < end) end = si;
+      var ni = noteRest.indexOf("※", 1);
+      if (ni >= 0 && ni < end) end = ni;
+      var st = findStar(noteRest, 1);
+      if (st >= 0 && st < end) end = st;
+      res.push({ kind: "note", text: noteRest.slice(0, end) });
+      rest = noteRest.slice(end);
+    }
+    return res;
+  }
+  function formatExplain(text) {
+    var raw = String(text == null ? "" : text).replace(/\r\n?/g, "\n");
+    if (!raw.trim()) return "";
+    var guarded = [];
+    function restore(s) {
+      return String(s).replace(/\u0001(\d+)\u0002/g, function (_, n) { return guarded[+n] || ""; });
+    }
+    // 단어 사이 하이픈(화합어)은 절대 쪼개지 않는다
+    raw = raw.replace(/(?:전류-전압|전압-전류|작용-반작용|반작용-작용|복사-전자기파|송신-수신|수신-송신|흡입-배기|배기-흡입|상승-하강|하강-상승|좌-우|우-좌|전-후|후-전|입력-출력|출력-입력)/g, function (m) {
+      guarded.push(m);
+      return "\u0001" + (guarded.length - 1) + "\u0002";
+    });
+    // 1) 한글 문장 끝 마침표 바로 뒤에 공백 없이 한글/영문/숫자/'('가 붙은 경우 띄어쓰기
+    //    (앞이 한글이 아니면 3.5, v1.0, p.7, Inch.Hg, github.io, A.B 등은 건드리지 않는다)
+    raw = raw.replace(/([가-힣])\.(?=[가-힣A-Za-z0-9(])/g, "$1. ");
+    // 2) 목록형 하이픈·줄표를 구분자(SEP)로 치환 (하이픈 자리는 CSS 불릿이 대신한다)
+    //    붙임 하이픈: 한글/')'/'>'/'”'/'.' 뒤 + 한글·영문·숫자 앞  (사항-초경량, 처한다.-주류, X)-항공기)
+    raw = raw.replace(/([가-힣\)\]>”’\.])-(?=[가-힣A-Za-z0-9])/g, "$1" + _feSep);
+    //    영문 뒤 + 한글 앞 (km-적운은, GPS-위치)  ※ 영문-영문(Li-Po), 영문-숫자(P-73), 숫자-숫자(3-4)는 보존
+    raw = raw.replace(/([A-Za-z])-(?=[가-힣])/g, "$1" + _feSep);
+    //    붙임 줄표(—, –) 목록형: 한글/')'/'.' 바로 뒤 (보관)—배터리, 한다.—대기)
+    raw = raw.replace(/([가-힣\)\.])[—–](?=[가-힣A-Za-z])/g, "$1" + _feSep);
+    //    띄어 쓴 ' - ' 목록형: 앞이 한글/')'/'.', 뒤가 한글/영문일 때만 (15℃ - (…), 영하 -10℃ 같은 수식·음수는 제외)
+    raw = raw.replace(/([가-힣\)\.])[ \t]+-[ \t]+(?=[가-힣A-Za-z])/g, "$1" + _feSep);
+    raw = raw.replace(/([가-힣\)\.])-[ \t]+(?=[가-힣A-Za-z])/g, "$1" + _feSep);
+    raw = raw.replace(/([가-힣\)\.])[ \t]+-(?=[가-힣A-Za-z])/g, "$1" + _feSep);
+
+    var blocks = [];
+    function _isNumStart(t) { return /^\d{1,2}[\)\.](?=\s|[가-힣A-Za-z]|$)/.test(t); }
+    function pushText(t, isList) {
+      t = t.replace(/^[ \t]+|[ \t]+$/g, "");
+      if (!t) return;
+      if (/^[①②③④⑤⑥⑦⑧⑨⑩]/.test(t)) { blocks.push({ type: "opt", text: restore(t) }); return; }
+      if (isList) {
+        blocks.push({ type: _isNumStart(t) ? "num" : "li", text: restore(t) });
+        return;
+      }
+      // 일반 문단·번호 항목: 문장 단위로 나눠 최대 2문장씩 exp-p로 묶는다
+      var sents = _feSentences(t), buf = [];
+      function flush() {
+        if (!buf.length) return;
+        blocks.push({ type: "p", text: restore(buf.join(" ")).trim() });
+        buf = [];
+      }
+      for (var i = 0; i < sents.length; i++) {
+        var s = sents[i].replace(/^[ \t]+|[ \t]+$/g, "");
+        if (!s) continue;
+        if (/^[①②③④⑤⑥⑦⑧⑨⑩]/.test(s)) { flush(); blocks.push({ type: "opt", text: restore(s) }); continue; }
+        if (_isNumStart(s)) { flush(); blocks.push({ type: "num", text: restore(s) }); continue; }
+        buf.push(s);
+        if (buf.length >= 2) flush();
+      }
+      flush();
+    }
+    function parseLine(line) {
+      var chunks = _feSplitNotes(line);
+      for (var ci = 0; ci < chunks.length; ci++) {
+        var ch = chunks[ci];
+        if (ch.kind === "note") {
+          blocks.push({ type: "note", text: restore(ch.text).replace(/\s+/g, " ").trim() });
+          continue;
+        }
+        var segs = ch.text.split(_feSep);
+        for (var si = 0; si < segs.length; si++) {
+          var seg = segs[si].replace(/^[ \t]+|[ \t]+$/g, "");
+          if (!seg) continue;
+          // 번호 항목(1) 2) …, 1. 2. …)이 앞 글자에 붙어 있으면 그 앞에서 줄바꿈
+          // (숫자·'.'·'·'·'~' 뒤는 제외: p.4) 인용, 2)·4), 2026.9.17, FL200) 같은 표기 보호)
+          seg = seg.replace(/([^\s\d\.·~,\/\-])(?=(?:\d{1,2})[\)\.](?=\s|[가-힣A-Za-z]))/g, "$1" + _feNum);
+          var atoms = seg.split(_feNum);
+          for (var ai = 0; ai < atoms.length; ai++) pushText(atoms[ai], si > 0);
+        }
+      }
+    }
+
+    var lines = raw.split("\n");
+    for (var li = 0; li < lines.length; li++) {
+      var line = lines[li].replace(/^[ \t]+|[ \t]+$/g, "");
+      if (!line) continue;
+      // VTOL 섹션 머리: [오답 포인트] / [근거] …
+      var mSub = line.match(/^(\[[^\]]+\])\s*(.*)$/);
+      if (mSub) {
+        blocks.push({ type: mSub[2] ? "ref" : "sub", text: restore(line) });
+        continue;
+      }
+      parseLine(line);
+    }
+
+    var html = "";
+    for (var bi = 0; bi < blocks.length; bi++) {
+      var b = blocks[bi];
+      if (b.type === "p") html += '<p class="exp-p">' + _feEsc(b.text) + "</p>";
+      else html += '<div class="' + ({ li: "exp-li", num: "exp-li num", opt: "exp-li circ", note: "exp-note", sub: "exp-sub", ref: "exp-ref" }[b.type]) + '">' + _feEsc(b.text) + "</div>";
+    }
+    return html;
   }
   function pad2(n) { return (n < 10 ? "0" : "") + n; }
   function fmtClock(sec) {
@@ -1703,7 +1868,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
             '<span class="opt-num">' + CIRCLED[i] + '</span><span class="opt-text">' + esc(o) + "</span>" + (mark ? '<span class="opt-mark">' + mark + "</span>" : "") + "</button>";
         }).join("") +
         "</div>" +
-        (explainOn ? '<div class="explain-box instant-explain"><div class="explain-head">' + (pick ? (pick === q.answer ? "✅ 정답!" : "❌ 오답 · 정답 " + CIRCLED[q.answer - 1]) : "💡 정답 " + CIRCLED[q.answer - 1]) + ' <span class="explain-src' + srcBadge(q).cls + '">' + esc(srcBadge(q).label) + "</span></div>" + esc(q.explanation || "해설이 준비 중입니다.") + "</div>" : "") +
+        (explainOn ? '<div class="explain-box instant-explain"><div class="explain-head">' + (pick ? (pick === q.answer ? "✅ 정답!" : "❌ 오답 · 정답 " + CIRCLED[q.answer - 1]) : "💡 정답 " + CIRCLED[q.answer - 1]) + ' <span class="explain-src' + srcBadge(q).cls + '">' + esc(srcBadge(q).label) + "</span></div>" + formatExplain(q.explanation || "해설이 준비 중입니다.") + "</div>" : "") +
         '<div class="q-tools">' +
         '<button class="btn btn-outline btn-sm' + (flagged ? " flag-on" : "") + '" data-action="toggle-flag">⚑ ' + (flagged ? "보류 해제" : "보류(헷갈림)") + "</button>" +
         '<button class="btn btn-outline btn-sm' + (bm ? " bookmark-on" : "") + '" data-action="toggle-bookmark">' + (bm ? "★ 북마크됨" : "☆ 북마크") + "</button>" +
@@ -1918,7 +2083,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
           (mark ? '<span class="opt-mark">' + mark + "</span>" : (n === pick ? '<span class="opt-mark" style="color:var(--bad)">내 선택</span>' : "")) + "</div>";
       }).join("") +
       "</div>" +
-      '<div class="explain-box"><div class="explain-head">💡 해설 <span class="explain-src' + srcBadge(q).cls + '">' + srcBadge(q).label + "</span></div>" + esc(q.explanation || "해설이 준비 중입니다.") + "</div>" +
+      '<div class="explain-box"><div class="explain-head">💡 해설 <span class="explain-src' + srcBadge(q).cls + '">' + srcBadge(q).label + "</span></div>" + formatExplain(q.explanation || "해설이 준비 중입니다.") + "</div>" +
       "</article>";
     return h;
   }
@@ -2053,7 +2218,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     if (revealed) {
       h += '<div class="explain-box" style="margin-top:16px">' +
         '<div class="explain-head">' + (rec.correct ? "✅ 정답!" : "❌ 오답") + ' · 정답 ' + CIRCLED[q.answer - 1] + ' <span class="explain-src' + srcBadge(q).cls + '">' + srcBadge(q).label + "</span></div>" +
-        esc(q.explanation || "해설이 준비 중입니다.") + "</div>";
+        formatExplain(q.explanation || "해설이 준비 중입니다.") + "</div>";
       h += '<div class="q-tools">' +
         '<button class="btn btn-outline btn-sm' + (bm ? " bookmark-on" : "") + '" data-action="toggle-bookmark" data-id="' + qid + '">' + (bm ? "★ 북마크됨" : "☆ 북마크") + "</button>" +
         '<button class="btn btn-outline btn-sm' + (held ? " flag-on" : "") + '" data-action="toggle-flag" data-id="' + qid + '">⚑ ' + (held ? "보류 해제" : "보류(헷갈림)") + "</button>" +
@@ -2160,7 +2325,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
             (mark ? '<span class="opt-mark">' + mark + "</span>" : "") + "</div>";
         }).join("") +
         "</div>" +
-        (show ? '<div class="explain-box"><div class="explain-head">💡 정답 ' + CIRCLED[q.answer - 1] + ' <span class="explain-src' + srcBadge(q).cls + '">' + esc(srcBadge(q).label) + "</span></div>" + esc(q.explanation || "해설이 준비 중입니다.") + "</div>" : "") +
+        (show ? '<div class="explain-box"><div class="explain-head">💡 정답 ' + CIRCLED[q.answer - 1] + ' <span class="explain-src' + srcBadge(q).cls + '">' + esc(srcBadge(q).label) + "</span></div>" + formatExplain(q.explanation || "해설이 준비 중입니다.") + "</div>" : "") +
         '<div class="q-tools">' +
         '<button class="btn btn-primary btn-sm" data-action="practice-single" data-id="' + q.id + '">다시 풀기</button>' +
         '<button class="btn btn-outline btn-sm' + (bm ? " bookmark-on" : "") + '" data-action="toggle-bookmark" data-id="' + q.id + '">' + (bm ? "★ 북마크됨" : "☆ 북마크") + "</button>" +
