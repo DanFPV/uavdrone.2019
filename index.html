@@ -1718,6 +1718,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     var st = computeStats();
     var h = '<div class="section-head"><h2>실전 모의고사</h2><span class="sub">40문항 · 50분 · 100점 만점(문항당 2.5점) · 합격 70점</span></div>';
     h += '<div class="card"><p class="card-desc" style="margin:0 0 12px">실제 시험처럼 타이머(50분)가 흐르고, 우측 OMR 답안지에 마킹합니다. 제출하면 즉시 채점되고 과목별 정답률·해설을 볼 수 있습니다. <b>키보드 1~4로 답 선택, ←/→ 이동, B 북마크, F 보류, Enter 다음 문제</b>도 지원합니다.</p>';
+    h += '<div class="section-head"><h2>멀티콥터 모의고사 (200문항)</h2><span class="sub">A~E형 각 40문항 · 50분 · 즉시 채점·해설</span></div>';
     h += '<div class="quick-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">';
     ["A", "B", "C", "D", "E"].forEach(function (s) {
       var last = st.hist.filter(function (x) { return x.set === s; })[0];
