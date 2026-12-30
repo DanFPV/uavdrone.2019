@@ -186,9 +186,9 @@ img { max-width: 100%; }
   background: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
 }
 .icon-btn:hover { background: var(--surface-2); }
-.yt-btn { padding: 0; text-decoration: none; flex: 0 0 auto; box-sizing: border-box; }
-.yt-btn:hover { text-decoration: none; background: var(--surface-2); }
-.yt-btn svg { display: block; width: 24px; height: 24px; }
+.yt-btn, .ig-btn { padding: 0; text-decoration: none; flex: 0 0 auto; box-sizing: border-box; }
+.yt-btn:hover, .ig-btn:hover { text-decoration: none; background: var(--surface-2); }
+.yt-btn svg, .ig-btn svg { display: block; width: 24px; height: 24px; }
 .hold-badge-chip { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
 .btn-adinfo { display: inline-flex; }
 
@@ -818,8 +818,8 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       },
       adInquiry: {
         title: "광고 · 제휴 배너 문의",
-        contact: "카카오톡 채널 @청년항공 / 이메일: youngdrone@naver.com",
-        note: "드론·자격증·교육 분야 타깃 배너(상단 배너, 인피드, 결과 화면 대형)를 상시 모집합니다."
+        contact: "youngdrone@naver.com",
+        note: "직종 무관 타깃 배너(상단 배너, 대형 배너, 홍보 배너)를 상시 모집합니다."
       }
     };
   </script>
@@ -899,6 +899,16 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
   var ICON_YOUTUBE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
     '<rect x="1.5" y="4" width="21" height="16" rx="4.6" fill="#ff0000"/>' +
     '<path d="M9.8 8.2v7.6l6.7-3.8z" fill="#ffffff"/></svg>';
+  /* 인스타그램 아이콘: 인스타 그라데이션 라운드 사각형 + 흰 카메라 글리프 */
+  var ICON_INSTAGRAM = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<defs><linearGradient id="ig-grad" x1="0" y1="1" x2="1" y2="0">' +
+    '<stop offset="0%" stop-color="#feda75"/><stop offset="25%" stop-color="#fa7e1e"/>' +
+    '<stop offset="50%" stop-color="#d62976"/><stop offset="75%" stop-color="#962fbf"/>' +
+    '<stop offset="100%" stop-color="#4f5bd5"/></linearGradient></defs>' +
+    '<rect x="1.5" y="1.5" width="21" height="21" rx="6" fill="url(#ig-grad)"/>' +
+    '<rect x="6" y="6" width="12" height="12" rx="3.6" fill="none" stroke="#ffffff" stroke-width="1.8"/>' +
+    '<circle cx="12" cy="12" r="2.9" fill="none" stroke="#ffffff" stroke-width="1.8"/>' +
+    '<circle cx="16.3" cy="7.7" r="1.1" fill="#ffffff"/></svg>';
 
   /* ---------- utils ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -1329,6 +1339,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       "</nav>" +
       '<div class="topbar-right">' +
       '<a class="icon-btn yt-btn" href="https://www.youtube.com/@UAVdrone" target="_blank" rel="noopener noreferrer" aria-label="청년항공 유튜브" title="청년항공 유튜브">' + ICON_YOUTUBE + "</a>" +
+      '<a class="icon-btn ig-btn" href="https://www.instagram.com/uavdrone.2019/" target="_blank" rel="noopener noreferrer" aria-label="청년항공 인스타그램" title="청년항공 인스타그램">' + ICON_INSTAGRAM + "</a>" +
       '<button class="icon-btn" data-action="ad-info" title="광고 문의 · 제휴 배너 안내" aria-label="광고 문의">📣</button>' +
       '<button class="icon-btn" data-action="toggle-theme" title="다크 모드 전환" aria-label="다크 모드 전환">' + (dark ? "☀️" : "🌙") + "</button>" +
       "</div></div></header>";
