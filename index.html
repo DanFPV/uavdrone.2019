@@ -178,12 +178,18 @@ img { max-width: 100%; }
   border-radius: 999px; background: var(--bad); color: #fff; font-size: 11px; line-height: 18px; text-align: center;
 }
 .nav-link.active .nav-badge { background: rgba(255,255,255,.25); }
+.nav-badge.hold { background: var(--warn); }
+.nav-link.active .nav-badge.hold { background: rgba(255,255,255,.28); }
 .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 .icon-btn {
   width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border);
   background: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
 }
 .icon-btn:hover { background: var(--surface-2); }
+.yt-btn { padding: 0; text-decoration: none; flex: 0 0 auto; box-sizing: border-box; }
+.yt-btn:hover { text-decoration: none; background: var(--surface-2); }
+.yt-btn svg { display: block; width: 24px; height: 24px; }
+.hold-badge-chip { background: var(--warn-bg); color: var(--warn); border-color: transparent; }
 .btn-adinfo { display: inline-flex; }
 
 /* ---------- buttons ---------- */
@@ -665,6 +671,8 @@ body.has-anchor .page { padding-bottom: 170px; }
   .hist-row { grid-template-columns: 1fr auto; }
   .hist-row .hist-meta { grid-column: 1 / -1; }
   .nav-link { font-size: 13.5px; padding: 7px 10px; }
+  .section-head { flex-wrap: wrap; gap: 4px 12px; }
+  .section-head h2 { white-space: nowrap; }
   .brand-name { font-size: 15.5px; }
   .brand-logo { width: 34px; height: 34px; }
   .anchor-ad { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
@@ -810,7 +818,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       },
       adInquiry: {
         title: "광고 · 제휴 배너 문의",
-        contact: "카카오톡 채널 @청년항공 / 이메일: ad@cheongnyeon-hanggong.kr",
+        contact: "카카오톡 채널 @청년항공 / 이메일: youngdrone@naver.com",
         note: "드론·자격증·교육 분야 타깃 배너(상단 배너, 인피드, 결과 화면 대형)를 상시 모집합니다."
       }
     };
@@ -856,6 +864,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     "exam-start": "cheongnyeon",
     "subjects": "cheongnyeon",
     "bookmarks": "cheongnyeon",
+    "holds": "cheongnyeon",
     "practice-select": "academy",
     "wrong": "academy"
   };
@@ -868,7 +877,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
   var VTOL_BY_SET = {}, VTOL_ALL = [], VTOL_KEYS = [], VTOL_META = {};
   var store = null;
   var session = null;
-  var ui = { view: "home", resultFilter: "wrong", omrOpen: false };
+  var ui = { view: "home", resultFilter: "wrong", omrOpen: false, holdRevealed: {} };
   var lastKey = "";
   var timerHandle = null;
   var modalOpen = false;
@@ -886,6 +895,10 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     '<path d="M16 1.6C14.7 3.5 14.2 5.9 14.2 8.4V24.2h3.6V8.4c0-2.5.5-4.9-2.4-6.8z" fill="currentColor"/>' +
     '<path d="M16 23.5L8.4 26.5M16 23.5l7.6 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>' +
     '<path d="M12.2 28.4q3.8-2.2 7.6 0q-3.8 2.2-7.6 0z" fill="currentColor"/></svg>';
+  /* 유튜브 아이콘: 빨간 라운드 사각형 + 흰 재생 삼각형 */
+  var ICON_YOUTUBE = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
+    '<rect x="1.5" y="4" width="21" height="16" rx="4.6" fill="#ff0000"/>' +
+    '<path d="M9.8 8.2v7.6l6.7-3.8z" fill="#ffffff"/></svg>';
 
   /* ---------- utils ---------- */
   function $(sel, root) { return (root || document).querySelector(sel); }
@@ -929,7 +942,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
   /* ---------- store ---------- */
   function defaultStore() {
     return {
-      v: 1, seen: {}, wrong: {}, bookmarks: [], history: [],
+      v: 1, seen: {}, wrong: {}, bookmarks: [], holds: [], history: [],
       streak: { count: 0, lastDate: "" },
       settings: { theme: "", autoMaster: true, anchorHidden: false },
       session: null
@@ -947,7 +960,14 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       if (!o.seen) o.seen = {};
       if (!o.wrong) o.wrong = {};
       if (!Array.isArray(o.bookmarks)) o.bookmarks = [];
+      if (!Array.isArray(o.holds)) o.holds = [];
       if (!Array.isArray(o.history)) o.history = [];
+      /* 이전 버전에서 진행 중 세션에만 있던 보류(flags)를 보류노트로 이전 */
+      if (o.session && o.session.flags) {
+        for (var hfid in o.session.flags) {
+          if (o.session.flags[hfid] && o.holds.indexOf(hfid) < 0) o.holds.push(hfid);
+        }
+      }
       return o;
     } catch (e) { return defaultStore(); }
   }
@@ -1022,6 +1042,10 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
         VTOL_BY_SET[s].push(q);
       });
     });
+    /* 보류노트에 남아 있는 존재하지 않는 문제 ID 정리 */
+    if (store && Array.isArray(store.holds)) {
+      store.holds = store.holds.filter(function (id) { return !!QMAP[id]; });
+    }
   }
   function unitKeys() { return SET_KEYS.filter(function (k) { return BASE_SETS.indexOf(k) < 0; }); }
   function newPool() {
@@ -1063,6 +1087,30 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     if (i >= 0) { store.bookmarks.splice(i, 1); toast("북마크 해제"); }
     else { store.bookmarks.push(id); toast("북마크에 저장했습니다 ★"); }
     saveStore();
+    render();
+  }
+  /* ---------- 보류(헷갈린 문제) 노트: localStorage에 영속 저장 ---------- */
+  function isHeld(id) { return !!id && store.holds.indexOf(id) >= 0; }
+  function heldIds() {
+    return store.holds.filter(function (id) { return !!QMAP[id]; });
+  }
+  function setHeld(id, on) {
+    if (!id) return;
+    var hi = store.holds.indexOf(id);
+    if (on) { if (hi < 0) store.holds.push(id); }
+    else if (hi >= 0) store.holds.splice(hi, 1);
+    /* 진행 중인 모의고사·연습 세션의 보류 표시와도 항상 동기화 */
+    if (session) {
+      if (!session.flags) session.flags = {};
+      if (on) session.flags[id] = true; else delete session.flags[id];
+    }
+  }
+  function toggleHold(id) {
+    if (!id) return;
+    var on = !isHeld(id);
+    setHeld(id, on);
+    saveStore();
+    toast(on ? "보류 문제에 저장했습니다 ⚑" : "보류를 해제했습니다");
     render();
   }
   function markSeen(id, correct) {
@@ -1228,6 +1276,11 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     modalOpen = false;
     $("#modal-root").innerHTML = "";
   }
+  function contactHtml(s) {
+    return esc(s).replace(/([A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,})/g, function (m) {
+      return '<a href="mailto:' + m + '">' + m + "</a>";
+    });
+  }
   function openAdInfo() {
     var a = SITE.adInquiry || {};
     openModal(
@@ -1239,7 +1292,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       '<tr><td>③ 하단 고정 앵커</td><td>320×50 ~ 320×100 · 728×90</td><td>연습 모드 (닫기 가능)</td></tr>' +
       '<tr><td>④ 결과 화면 대형</td><td>300×250 · 336×280</td><td>시험 채점 결과</td></tr>' +
       "</tbody></table>" +
-      "<p><b>문의:</b> " + esc(a.contact || "") + "<br>" + esc(a.note || "") + "</p>" +
+      "<p><b>문의:</b> " + contactHtml(a.contact || "") + "<br>" + esc(a.note || "") + "</p>" +
       '<div class="modal-actions"><button class="btn btn-primary" data-action="modal-close">확인</button></div>'
     );
   }
@@ -1257,6 +1310,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
   }
   function headerHtml() {
     var wc = Object.keys(store.wrong).length;
+    var hc = heldIds().length;
     var bc = store.bookmarks.length;
     var dark = document.documentElement.getAttribute("data-theme") === "dark";
     return '<header class="topbar"><div class="container topbar-inner">' +
@@ -1269,10 +1323,12 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       navLink("#/practice-select", "practice-select", "연습") +
       navLink("#/subjects", "subjects", "과목별") +
       navLink("#/wrong", "wrong", "오답노트" + (wc ? '<span class="nav-badge">' + wc + "</span>" : "")) +
+      navLink("#/holds", "holds", "보류노트" + (hc ? '<span class="nav-badge hold">' + hc + "</span>" : "")) +
       navLink("#/bookmarks", "bookmarks", "북마크" + (bc ? '<span class="nav-badge">' + bc + "</span>" : "")) +
       navLink("#/stats", "stats", "기록") +
       "</nav>" +
       '<div class="topbar-right">' +
+      '<a class="icon-btn yt-btn" href="https://www.youtube.com/@UAVdrone" target="_blank" rel="noopener noreferrer" aria-label="청년항공 유튜브" title="청년항공 유튜브">' + ICON_YOUTUBE + "</a>" +
       '<button class="icon-btn" data-action="ad-info" title="광고 문의 · 제휴 배너 안내" aria-label="광고 문의">📣</button>' +
       '<button class="icon-btn" data-action="toggle-theme" title="다크 모드 전환" aria-label="다크 모드 전환">' + (dark ? "☀️" : "🌙") + "</button>" +
       "</div></div></header>";
@@ -1299,6 +1355,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     if (v === "practice") return '<main id="main" class="page"><div class="container">' + viewPractice() + "</div></main>";
     if (v === "subjects") return '<main id="main" class="page"><div class="container">' + viewSubjects() + "</div></main>";
     if (v === "wrong") return '<main id="main" class="page"><div class="container">' + viewWrong() + "</div></main>";
+    if (v === "holds") return '<main id="main" class="page"><div class="container">' + viewHolds() + "</div></main>";
     if (v === "bookmarks") return '<main id="main" class="page"><div class="container">' + viewBookmarks() + "</div></main>";
     if (v === "stats") return '<main id="main" class="page"><div class="container">' + viewStats() + "</div></main>";
     return '<main id="main" class="page"><div class="container">' + viewHome() + "</div></main>";
@@ -1308,6 +1365,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
   function viewHome() {
     var st = computeStats();
     var wc = Object.keys(store.wrong).length;
+    var hc = heldIds().length;
     var bc = store.bookmarks.length;
     var active = session && !session.submitted ? session : null;
     var contLabel = "";
@@ -1336,7 +1394,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       statCard("평균 점수", st.avg != null ? st.avg + "<small>점</small>" : "—", st.attempts ? "응시 " + st.attempts + "회 · 최고 " + st.best + "점" : "모의고사 기준") +
       statCard("예상 합격률", st.passRate != null ? st.passRate + "<small>%</small>" : "—", st.attempts ? "합격 " + st.passed + "/" + st.attempts + "회" : "70점 이상 비율") +
       statCard("연속 학습일", st.streak + "<small>일</small>", st.streak >= 3 ? "🔥 꾸준히 잘하고 있어요" : "오늘도 한 문제!") +
-      statCard("오답노트", wc + "<small>문항</small>", "북마크 " + bc + "문항") +
+      statCard("오답노트", wc + "<small>문항</small>", "북마크 " + bc + " · 보류 " + hc + "문항") +
       "</div>";
 
     /* ① 홈 중단 배너 — "드론은? 청년항공! 의지업 실력업" (AD_CONFIG.slots.homeMid) : 통계 카드와 빠른 시작 사이 */
@@ -1394,6 +1452,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     h += quickCard("📝", "연습 모드", "한 문제씩 바로 채점 + 핵심 해설", "#/practice-select", "자동 오답노트 저장");
     h += quickCard("📚", "과목별 집중 학습", "항공법규 · 항공기상 · 비행이론/운용 · 항공역학/기체·배터리·안전", "#/subjects", "4개 과목 약점 보완");
     h += quickCard("❌", "오답노트", "틀린 문제만 모아서 반복 학습", "#/wrong", wc + "문항 대기 중");
+    h += quickCard("⚑", "보류노트", "풀다가 헷갈려서 보류한 문제만 따로 모아서", "#/holds", hc + "문항 보류 중");
     h += quickCard("★", "북마크(별표)", "헷갈리는 문제를 별표로 저장", "#/bookmarks", bc + "문항 저장됨");
     h += quickCard("📊", "학습 기록 · 백업", "점수 추이 · 과목별 정답률 · JSON 백업/복원", "#/stats", "폰↔태블릿↔노트북 이동");
     h += "</div>";
@@ -1414,7 +1473,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
   function viewExamStart() {
     var st = computeStats();
     var h = '<div class="section-head"><h2>실전 모의고사</h2><span class="sub">40문항 · 50분 · 100점 만점(문항당 2.5점) · 합격 70점</span></div>';
-    h += '<div class="card"><p class="card-desc" style="margin:0 0 12px">실제 시험처럼 타이머(50분)가 흐르고, 우측 OMR 답안지에 마킹합니다. 제출하면 즉시 채점되고 과목별 정답률·해설을 볼 수 있습니다. <b>키보드 1~4로 답 선택, ←/→ 이동, B 북마크, Enter 다음 문제</b>도 지원합니다.</p>';
+    h += '<div class="card"><p class="card-desc" style="margin:0 0 12px">실제 시험처럼 타이머(50분)가 흐르고, 우측 OMR 답안지에 마킹합니다. 제출하면 즉시 채점되고 과목별 정답률·해설을 볼 수 있습니다. <b>키보드 1~4로 답 선택, ←/→ 이동, B 북마크, F 보류, Enter 다음 문제</b>도 지원합니다.</p>';
     h += '<div class="quick-grid" style="grid-template-columns:repeat(auto-fill,minmax(220px,1fr))">';
     ["A", "B", "C", "D", "E"].forEach(function (s) {
       var last = st.hist.filter(function (x) { return x.set === s; })[0];
@@ -1501,7 +1560,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     var idxs = session.qids.map(function (_, i) { return i; });
     var f = session.filter || "all";
     if (f === "unanswered") idxs = idxs.filter(function (i) { return !session.answers[session.qids[i]]; });
-    if (f === "flagged") idxs = idxs.filter(function (i) { return !!session.flags[session.qids[i]]; });
+    if (f === "flagged") idxs = idxs.filter(function (i) { return isHeld(session.qids[i]); });
     if (f === "bookmarked") idxs = idxs.filter(function (i) { return isBookmarked(session.qids[i]); });
     return idxs;
   }
@@ -1510,12 +1569,12 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     var idx = session.index;
     var q = QMAP[session.qids[idx]];
     var pick = session.answers[q.id] || 0;
-    var flagged = !!session.flags[q.id];
+    var flagged = isHeld(q.id);
     var bm = isBookmarked(q.id);
     var order = examOrder();
     var pos = order.indexOf(idx);
     var answered = session.qids.filter(function (id) { return session.answers[id]; }).length;
-    var flagCount = session.qids.filter(function (id) { return session.flags[id]; }).length;
+    var flagCount = session.qids.filter(function (id) { return isHeld(id); }).length;
     var bmCount = session.qids.filter(function (id) { return isBookmarked(id); }).length;
     var total = session.qids.length;
     var ci = catIndex(q.category);
@@ -1604,7 +1663,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
   function omrInner(total, answered, flagCount, isSheet) {
     var grid = session.qids.map(function (id, i) {
       var a = session.answers[id];
-      return '<button class="omr-item' + (a ? " answered" : "") + (session.flags[id] ? " flagged" : "") + (i === session.index ? " current" : "") + '" data-action="jump" data-i="' + i + '" aria-label="' + (i + 1) + '번 문제">' +
+      return '<button class="omr-item' + (a ? " answered" : "") + (isHeld(id) ? " flagged" : "") + (i === session.index ? " current" : "") + '" data-action="jump" data-i="' + i + '" aria-label="' + (i + 1) + '번 문제">' +
         '<span class="omr-no">' + (i + 1) + '</span><span class="omr-mark">' + (a ? CIRCLED[a - 1] : "–") + "</span></button>";
     }).join("");
     if (isSheet) return '<div class="omr-grid">' + grid + "</div>";
@@ -1623,9 +1682,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
   }
   function toggleFlag() {
     if (!session) return;
-    var id = currentQid(); if (!id) return;
-    if (session.flags[id]) delete session.flags[id]; else session.flags[id] = true;
-    saveStore(); render();
+    toggleHold(currentQid());
   }
   function moveExam(dir) {
     if (!session || session.kind !== "exam") return;
@@ -1737,7 +1794,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     var ids = session.qids.filter(function (id) {
       if (flt === "all") return true;
       if (flt === "wrong") return (session.answers[id] || 0) !== QMAP[id].answer;
-      if (flt === "flagged") return !!session.flags[id];
+      if (flt === "flagged") return isHeld(id);
       if (flt === "bookmarked") return isBookmarked(id);
       return true;
     });
@@ -1791,11 +1848,13 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
   function viewPracticeSelect() {
     var st = computeStats();
     var wc = Object.keys(store.wrong).length;
+    var hc = heldIds().length;
     var bc = store.bookmarks.length;
     var h = '<div class="section-head"><h2>연습 모드</h2><span class="sub">선지를 누르는 즉시 정답/오답 + 핵심 해설</span></div>';
     h += '<div class="quick-grid">' +
       '<a class="quick-card" href="#/subjects"><span class="quick-icon">📚</span><div class="quick-title">과목별 집중 학습</div><div class="quick-desc">항공법규 · 항공기상 · 비행이론/운용 · 항공역학/기체·배터리·안전</div><div class="quick-meta">4개 과목</div></a>' +
       '<button class="quick-card" data-action="practice-wrong"><span class="quick-icon">❌</span><div class="quick-title">오답노트 다시 풀기</div><div class="quick-desc">틀린 문제만 모아서 반복</div><div class="quick-meta">' + wc + "문항</div></button>" +
+      '<button class="quick-card" data-action="practice-holds"><span class="quick-icon">⚑</span><div class="quick-title">보류 문제 다시 풀기</div><div class="quick-desc">헷갈려서 보류(⚑)한 문제만 모아서</div><div class="quick-meta">' + hc + "문항</div></button>" +
       '<button class="quick-card" data-action="practice-bookmarks"><span class="quick-icon">★</span><div class="quick-title">북마크 문제 풀기</div><div class="quick-desc">별표 문제만 모아서</div><div class="quick-meta">' + bc + "문항</div></button>" +
       '<button class="quick-card" data-action="practice-random"><span class="quick-icon">🎲</span><div class="quick-title">전체 랜덤 연습</div><div class="quick-desc">' + ALL.length + '문항 전체를 랜덤 순서로</div><div class="quick-meta">' + ALL.length + '문항</div></button>' +
       '<button class="quick-card" data-action="practice-new"><span class="quick-icon">🧩</span><div class="quick-title">신규 300문항 랜덤 연습</div><div class="quick-desc">단원별 추가 300문항만 랜덤 순서로</div><div class="quick-meta">' + newPool().length + '문항</div></button>' +
@@ -1875,6 +1934,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     var revealed = !!rec;
     var ci = catIndex(q.category);
     var bm = isBookmarked(qid);
+    var held = isHeld(qid);
     var done = Object.keys(session.answers).length;
     var okCount = Object.keys(session.answers).filter(function (k) { return session.answers[k].correct; }).length;
 
@@ -1889,7 +1949,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     h += '<article class="qcard">' +
       '<div class="q-head"><span class="q-no">Q ' + q.no + '</span><span class="cat-chip ' + CAT_COLORS[ci] + '">' + esc(q.category) + '</span><span class="chip">' + esc(qSetChip(q)) + "</span>" +
       (q.track === "vtol" ? '<span class="chip chip-src">' + esc(q.source) + '</span>' + (q.vtolArea ? '<span class="chip">' + esc(q.vtolArea) + '</span>' : "") : "") +
-      (session.flags[qid] ? '<span class="chip" style="background:var(--warn-bg);color:var(--warn);border-color:transparent">⚑ 보류</span>' : "") +
+      (held ? '<span class="chip hold-badge-chip">⚑ 보류</span>' : "") +
       '<span class="q-index">' + (session.index + 1) + " / " + total + "</span></div>" +
       (q.passage ? '<div class="passage">' + esc(q.passage) + "</div>" : "") +
       '<p class="q-stem">' + esc(q.stem) + "</p>" +
@@ -1917,12 +1977,13 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
         esc(q.explanation || "해설이 준비 중입니다.") + "</div>";
       h += '<div class="q-tools">' +
         '<button class="btn btn-outline btn-sm' + (bm ? " bookmark-on" : "") + '" data-action="toggle-bookmark" data-id="' + qid + '">' + (bm ? "★ 북마크됨" : "☆ 북마크") + "</button>" +
-        '<button class="btn btn-outline btn-sm' + (session.flags[qid] ? " flag-on" : "") + '" data-action="toggle-flag" data-id="' + qid + '">⚑ ' + (session.flags[qid] ? "보류 해제" : "보류") + "</button>" +
+        '<button class="btn btn-outline btn-sm' + (held ? " flag-on" : "") + '" data-action="toggle-flag" data-id="' + qid + '">⚑ ' + (held ? "보류 해제" : "보류(헷갈림)") + "</button>" +
         (session.index > 0 ? '<button class="btn btn-outline btn-sm" data-action="practice-prev">← 이전</button>' : "") +
         '<span class="spacer"></span>' +
         '<button class="btn btn-primary" data-action="practice-next">' + (session.index >= total - 1 ? "결과 보기 →" : "다음 문제 →") + "</button></div>";
     } else {
       h += '<div class="q-tools"><button class="btn btn-outline btn-sm' + (bm ? " bookmark-on" : "") + '" data-action="toggle-bookmark" data-id="' + qid + '">' + (bm ? "★ 북마크됨" : "☆ 북마크") + "</button>" +
+        '<button class="btn btn-outline btn-sm' + (held ? " flag-on" : "") + '" data-action="toggle-flag" data-id="' + qid + '">⚑ ' + (held ? "보류 해제" : "보류(헷갈림)") + "</button>" +
         (session.index > 0 ? '<button class="btn btn-outline btn-sm" data-action="practice-prev">← 이전</button>' : "") +
         '<span class="spacer"></span><span class="small muted">선지를 누르면 바로 채점됩니다 (키보드 1~4)</span></div>';
     }
@@ -1977,6 +2038,58 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       session.index--;
     }
     saveStore(); render();
+  }
+
+  /* ---------- HOLD NOTE (보류노트) ---------- */
+  function viewHolds() {
+    var ids = heldIds().slice().reverse();
+    var h = '<div class="section-head"><h2>보류노트</h2><span class="sub">' + ids.length + "문항 · 풀다가 헷갈려서 보류(⚑)한 문제만 따로 모아 봅니다</span></div>";
+    h += '<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between">' +
+      '<div class="small muted">문제 풀이 중 <b>⚑ 보류(헷갈림)</b> 버튼(단축키 F)을 누른 문제가 이 기기에 자동 저장되어 여기에 모입니다. 멀티콥터·VTOL 모두 지원합니다.</div>' +
+      (ids.length ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" data-action="practice-holds">전체 다시 풀기 (' + ids.length + ')</button><button class="btn btn-danger btn-sm" data-action="clear-holds">전체 비우기</button></div>' : "") +
+      "</div>";
+    h += adSlot("feed");
+    if (!ids.length) {
+      h += '<div class="empty-state"><div class="emoji">⚑</div><h3>보류한 문제가 없습니다</h3><p>문제를 풀다가 헷갈리는 문제에 <b>⚑ 보류(헷갈림)</b>를 누르면 여기에 따로 모입니다.</p><a class="btn btn-primary" href="#/exam-start">실전 모의고사 시작</a></div>';
+      return h;
+    }
+    ids.forEach(function (id) {
+      var q = QMAP[id]; if (!q) return;
+      var show = !!(ui.holdRevealed && ui.holdRevealed[id]);
+      var ci = catIndex(q.category);
+      var bm = isBookmarked(q.id);
+      h += '<article class="review-card" style="margin-top:14px" data-qid="' + q.id + '">' +
+        '<div class="review-top"><span class="q-no">Q ' + q.no + '</span><span class="cat-chip ' + CAT_COLORS[ci] + '">' + esc(q.category) + '</span>' +
+        '<span class="chip">' + esc(qSetChip(q)) + '</span>' +
+        (q.track === "vtol" ? '<span class="chip chip-src">' + esc(q.source) + '</span>' + (q.vtolArea ? '<span class="chip">' + esc(q.vtolArea) + '</span>' : "") : "") +
+        '<span class="chip hold-badge-chip">⚑ 보류</span>' +
+        '<span class="spacer" style="flex:1"></span>' +
+        '<button class="btn btn-outline btn-sm" data-action="hold-reveal" data-id="' + q.id + '" aria-expanded="' + (show ? "true" : "false") + '">' + (show ? "정답·해설 숨기기" : "정답·해설 보기") + "</button>" +
+        "</div>" +
+        (q.passage ? '<div class="passage">' + esc(q.passage) + "</div>" : "") +
+        '<p class="q-stem" style="font-size:16.5px;margin:4px 0 12px">' + esc(q.stem) + "</p>" +
+        '<div class="opts" role="list">' +
+        q.options.map(function (o, i) {
+          var n = i + 1;
+          var cls = "";
+          var mark = "";
+          if (show) {
+            if (n === q.answer) { cls = " correct"; mark = "정답"; }
+            else cls = " dim";
+          }
+          return '<div class="opt' + cls + '" role="listitem"><span class="opt-num">' + CIRCLED[i] + '</span><span class="opt-text">' + esc(o) + "</span>" +
+            (mark ? '<span class="opt-mark">' + mark + "</span>" : "") + "</div>";
+        }).join("") +
+        "</div>" +
+        (show ? '<div class="explain-box"><div class="explain-head">💡 정답 ' + CIRCLED[q.answer - 1] + ' <span class="explain-src' + srcBadge(q).cls + '">' + esc(srcBadge(q).label) + "</span></div>" + esc(q.explanation || "해설이 준비 중입니다.") + "</div>" : "") +
+        '<div class="q-tools">' +
+        '<button class="btn btn-primary btn-sm" data-action="practice-single" data-id="' + q.id + '">다시 풀기</button>' +
+        '<button class="btn btn-outline btn-sm' + (bm ? " bookmark-on" : "") + '" data-action="toggle-bookmark" data-id="' + q.id + '">' + (bm ? "★ 북마크됨" : "☆ 북마크") + "</button>" +
+        '<span class="spacer"></span>' +
+        '<button class="btn btn-outline btn-sm flag-on" data-action="hold-remove" data-id="' + q.id + '">⚑ 보류 해제</button>' +
+        "</div></article>";
+    });
+    return h;
   }
 
   /* ---------- WRONG NOTE ---------- */
@@ -2061,13 +2174,13 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     h += "</div>";
 
     h += '<div class="card" id="backup"><h3 class="card-title">학습 데이터 백업 · 복원</h3>' +
-      '<p class="card-desc">폰↔태블릿↔노트북 사이에서 오답노트·북마크·기록을 그대로 옮길 수 있습니다. 내보내기로 JSON 파일을 저장하고, 다른 기기에서 불러오기로 복원하세요.</p>' +
+      '<p class="card-desc">폰↔태블릿↔노트북 사이에서 오답노트·보류노트·북마크·기록을 그대로 옮길 수 있습니다. 내보내기로 JSON 파일을 저장하고, 다른 기기에서 불러오기로 복원하세요.</p>' +
       '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
       '<button class="btn btn-primary btn-sm" data-action="backup-export">⬇ 내보내기 (JSON 파일 저장)</button>' +
       '<label class="btn btn-outline btn-sm" style="cursor:pointer;margin:0">⬆ 불러오기 (JSON 선택)<input id="import-file" type="file" accept="application/json,.json" hidden></label>' +
       '<button class="btn btn-danger btn-sm" data-action="reset-all">전체 초기화</button>' +
       "</div>" +
-      '<div class="small muted" style="margin-top:10px">내보낸 파일에는 오답노트, 북마크, 응시 기록, 연속 학습일이 담깁니다.</div></div>';
+      '<div class="small muted" style="margin-top:10px">내보낸 파일에는 오답노트, 북마크, 보류노트, 응시 기록, 연속 학습일이 담깁니다.</div></div>';
     return h;
   }
   function exportBackup() {
@@ -2089,16 +2202,17 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       try {
         var obj = JSON.parse(String(reader.result));
         var s = obj.store || obj;
-        if (!s || typeof s !== "object" || !("wrong" in s || "bookmarks" in s || "history" in s || "seen" in s)) { toast("올바른 백업 파일이 아닙니다"); return; }
+        if (!s || typeof s !== "object" || !("wrong" in s || "bookmarks" in s || "holds" in s || "history" in s || "seen" in s)) { toast("올바른 백업 파일이 아닙니다"); return; }
         var d = defaultStore();
         for (var k in d) if (!(k in s)) s[k] = d[k];
         s.settings = Object.assign({}, d.settings, s.settings || {});
         s.streak = Object.assign({}, d.streak, s.streak || {});
+        if (!Array.isArray(s.holds)) s.holds = [];
         store = s;
         session = store.session || null;
         saveStore();
         applyTheme();
-        toast("백업을 불러왔습니다 (오답 " + Object.keys(store.wrong).length + " · 북마크 " + store.bookmarks.length + ")");
+        toast("백업을 불러왔습니다 (오답 " + Object.keys(store.wrong).length + " · 북마크 " + store.bookmarks.length + " · 보류 " + heldIds().length + ")");
         render();
       } catch (e) { toast("파일을 읽을 수 없습니다: " + e.message); }
     };
@@ -2136,6 +2250,15 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     var html = headerHtml() + buildView() + footerHtml() + anchorAd();
     app.innerHTML = html;
     document.body.classList.toggle("has-anchor", !!app.querySelector(".anchor-ad"));
+    /* 모바일에서 현재 메뉴(예: 보류노트)가 가로 스크롤 밖에 있으면 가운데로 보이게 */
+    var navEl = app.querySelector(".nav");
+    var activeNav = navEl && navEl.querySelector(".nav-link.active");
+    if (navEl && activeNav) {
+      var nr = navEl.getBoundingClientRect(), ar = activeNav.getBoundingClientRect();
+      if (ar.left < nr.left || ar.right > nr.right) {
+        navEl.scrollLeft += (ar.left - nr.left) - (nr.width - ar.width) / 2;
+      }
+    }
     var key = viewKey();
     if (key === lastKey) { window.scrollTo(0, sy); } else { window.scrollTo(0, 0); }
     lastKey = key;
@@ -2178,13 +2301,11 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       case "confirm-submit": finishExam(); break;
       case "start-exam": e.preventDefault(); startExam(t.getAttribute("data-set") || "A"); break;
       case "pick": pickExamOption(parseInt(t.getAttribute("data-n"), 10)); break;
-      case "toggle-flag":
-        if (session && session.kind === "practice" && t.getAttribute("data-id")) {
-          var fid = t.getAttribute("data-id");
-          if (session.flags[fid]) delete session.flags[fid]; else session.flags[fid] = true;
-          saveStore(); render();
-        } else toggleFlag();
+      case "toggle-flag": {
+        var fid = t.getAttribute("data-id") || currentQid();
+        toggleHold(fid);
         break;
+      }
       case "toggle-bookmark": {
         var bid = t.getAttribute("data-id") || currentQid();
         toggleBookmark(bid);
@@ -2247,6 +2368,9 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       case "practice-bookmarks":
         startPractice(store.bookmarks.slice(), "북마크 문제 풀기", "practice-bookmarks");
         break;
+      case "practice-holds":
+        startPractice(heldIds(), "보류 문제 다시 풀기", "practice-holds");
+        break;
       case "practice-random":
         startPractice(shuffle(ALL.map(function (q) { return q.id; })), "전체 랜덤 연습", "practice-random");
         break;
@@ -2294,12 +2418,32 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       case "confirm-clear-wrong":
         store.wrong = {}; saveStore(); closeModal(); render(); toast("오답노트를 비웠습니다");
         break;
+      case "hold-reveal": {
+        var hrid = t.getAttribute("data-id");
+        if (hrid) {
+          if (!ui.holdRevealed) ui.holdRevealed = {};
+          if (ui.holdRevealed[hrid]) delete ui.holdRevealed[hrid]; else ui.holdRevealed[hrid] = true;
+          render();
+        }
+        break;
+      }
+      case "hold-remove": {
+        var hmid = t.getAttribute("data-id");
+        if (hmid) { setHeld(hmid, false); saveStore(); render(); toast("보류를 해제했습니다"); }
+        break;
+      }
+      case "clear-holds":
+        confirmModal("보류노트를 비울까요?", "보류한 모든 문제(" + heldIds().length + "문항)가 목록에서 빠집니다. 오답노트·북마크·학습 기록은 그대로 유지됩니다.", "전체 비우기", "confirm-clear-holds");
+        break;
+      case "confirm-clear-holds":
+        store.holds = []; if (session && session.flags) session.flags = {}; ui.holdRevealed = {}; saveStore(); closeModal(); render(); toast("보류노트를 비웠습니다");
+        break;
       case "close-anchor":
         store.settings.anchorHidden = true; saveStore(); render();
         break;
       case "backup-export": exportBackup(); break;
       case "reset-all":
-        confirmModal("모든 학습 데이터를 초기화할까요?", "오답노트·북마크·응시 기록·연속 학습일이 모두 삭제됩니다. 먼저 <b>내보내기</b>로 백업해 두세요.", "전체 초기화", "confirm-reset-all");
+        confirmModal("모든 학습 데이터를 초기화할까요?", "오답노트·보류노트·북마크·응시 기록·연속 학습일이 모두 삭제됩니다. 먼저 <b>내보내기</b>로 백업해 두세요.", "전체 초기화", "confirm-reset-all");
         break;
       case "confirm-reset-all":
         store = defaultStore(); session = null; saveStore(); closeModal(); applyTheme(); location.hash = "#/home"; route();
@@ -2323,12 +2467,13 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       else if (e.key === "ArrowLeft") { e.preventDefault(); moveExam(-1); }
       else if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); moveExam(1); }
       else if (e.key === "b" || e.key === "B") { toggleBookmark(currentQid()); }
-      else if (e.key === "f" || e.key === "F") { toggleFlag(); }
+      else if (e.key === "f" || e.key === "F") { toggleHold(currentQid()); }
     } else if (ui.view === "practice" && session && session.kind === "practice" && !session.finished) {
       if (e.key >= "1" && e.key <= "4") { e.preventDefault(); pickPractice(parseInt(e.key, 10)); }
       else if (e.key === "ArrowLeft") { e.preventDefault(); movePractice(-1); }
       else if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); movePractice(1); }
       else if (e.key === "b" || e.key === "B") { toggleBookmark(currentQid()); }
+      else if (e.key === "f" || e.key === "F") { toggleHold(currentQid()); }
     }
   }
 
