@@ -157,18 +157,18 @@ img { max-width: 100%; }
   height: var(--topbar-h);
   display: flex; align-items: center;
 }
-.topbar-inner { display: flex; align-items: center; gap: 14px; width: 100%; }
-.brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; flex-shrink: 0; }
+.topbar-inner { display: flex; align-items: center; gap: 8px; width: 100%; }
+.brand { display: flex; align-items: center; gap: 8px; color: var(--text); text-decoration: none; flex-shrink: 0; }
 .brand:hover { text-decoration: none; }
 .brand-logo { width: 38px; height: 38px; border-radius: 11px; box-shadow: var(--shadow-sm); }
 .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
-.brand-name { font-weight: 800; font-size: 17px; letter-spacing: -.02em; }
+.brand-name { font-weight: 800; font-size: 15px; letter-spacing: -.02em; }
 .brand-sub { font-size: 11px; color: var(--muted); letter-spacing: .02em; }
 
-.nav { display: flex; align-items: center; gap: 4px; margin-left: 10px; overflow-x: auto; scrollbar-width: none; }
+.nav { display: flex; align-items: center; gap: 1px; margin-left: 1px; overflow: visible; }
 .nav::-webkit-scrollbar { display: none; }
 .nav-link {
-  padding: 8px 12px; border-radius: 10px; font-size: 14.5px; font-weight: 600;
+  padding: 7px 6px; border-radius: 10px; font-size: 13px; font-weight: 600;
   color: var(--text-2); white-space: nowrap; text-decoration: none; border: 0; background: transparent;
 }
 .nav-link:hover { background: var(--surface-2); text-decoration: none; color: var(--text); }
@@ -180,9 +180,9 @@ img { max-width: 100%; }
 .nav-link.active .nav-badge { background: rgba(255,255,255,.25); }
 .nav-badge.hold { background: var(--warn); }
 .nav-link.active .nav-badge.hold { background: rgba(255,255,255,.28); }
-.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 .icon-btn {
-  width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--border);
+  width: 34px; height: 34px; border-radius: 12px; border: 1px solid var(--border);
   background: var(--surface); display: inline-flex; align-items: center; justify-content: center; font-size: 18px;
 }
 .icon-btn:hover { background: var(--surface-2); }
@@ -626,6 +626,31 @@ html[data-theme="dark"] .explain-src.ai { background: #1b2558; color: #aab8ff; }
 .site-footer .copy { font-weight: 600; color: var(--text-2); }
 .site-footer a { color: var(--text-2); }
 
+/* ---------- 픽스호크 멀티콥터 조립 연습 (iframe 임베드) ---------- */
+.page-embed { padding: 0; min-height: 0; }
+.embed-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 14px; background: var(--surface-2); border-bottom: 1px solid var(--border);
+}
+.embed-title { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 800; font-size: 14px; color: var(--text); white-space: nowrap; }
+.embed-title .embed-sub { font-weight: 600; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; }
+.embed-title .ic { color: var(--brand); }
+.embed-open { flex: 0 0 auto; white-space: nowrap; }
+.embed-frame {
+  display: block; width: 100%; border: 0; background: #e9edf0;
+  height: calc(100vh - var(--topbar-h) - 52px); min-height: 420px;
+}
+html[data-theme="dark"] .embed-frame { background: #0a1016; }
+
+/* 상단 메뉴가 한 줄에 다 들어가지 않는 폭에서는 헤더를 2줄(브랜드+아이콘 / 메뉴)로 자연스럽게 줄바꿈 */
+@media (max-width: 1179px) {
+  :root { --topbar-h: 104px; }
+  .topbar { height: auto; min-height: var(--topbar-h); padding: 8px 0 6px; }
+  .topbar-inner { flex-wrap: wrap; row-gap: 6px; }
+  .nav { order: 3; flex-basis: 100%; flex-wrap: wrap; row-gap: 2px; margin-left: -2px; padding-bottom: 2px; }
+  .topbar-right { order: 2; }
+}
+
 /* ---------- responsive ---------- */
 body.has-anchor .page { padding-bottom: 170px; }
 @media (max-width: 1080px) {
@@ -641,7 +666,7 @@ body.has-anchor .page { padding-bottom: 170px; }
   .topbar-inner { flex-wrap: wrap; row-gap: 6px; }
   .quick-grid { grid-template-columns: repeat(2, 1fr); }
   .brand-sub { display: none; }
-  .nav { order: 3; flex-basis: 100%; margin-left: -4px; padding-bottom: 2px; }
+  .nav { order: 3; flex-basis: 100%; flex-wrap: wrap; row-gap: 2px; margin-left: -2px; padding-bottom: 2px; }
   .topbar-right { order: 2; }
   .btn-adinfo span { display: none; }
   body.has-anchor .page { padding-bottom: 170px; }
@@ -671,9 +696,13 @@ body.has-anchor .page { padding-bottom: 170px; }
   .score-ring-inner b { font-size: 28px; }
   .hist-row { grid-template-columns: 1fr auto; }
   .hist-row .hist-meta { grid-column: 1 / -1; }
-  .nav-link { font-size: 13.5px; padding: 7px 10px; }
+  .nav-link { font-size: 12px; padding: 6px 7px; }
+  .embed-bar { padding: 6px 10px; gap: 6px; }
+  .embed-title { font-size: 13px; }
+  .embed-title .embed-sub { display: none; }
+  .embed-open { font-size: 12px; padding: 6px 9px; }
   .section-head { flex-wrap: wrap; gap: 4px 12px; }
-  .section-head h2 { white-space: nowrap; }
+  .section-head h2 { white-space: normal; }
   .brand-name { font-size: 15.5px; }
   .brand-logo { width: 34px; height: 34px; }
   .anchor-ad { padding-bottom: calc(8px + env(safe-area-inset-bottom)); }
@@ -1245,7 +1274,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     }
   }
   function anchorAd() {
-    if (ui.view === "exam" || ui.view === "result") return "";
+    if (ui.view === "exam" || ui.view === "result" || ui.view === "pixhawk-assembly") return "";
     if (ui.view === "home" && AD.hideAnchorOnHome !== false) return "";
     if (store.settings.anchorHidden) return "";
     var slotHtml = adSlot("anchor");
@@ -1340,6 +1369,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       '<nav class="nav" aria-label="주메뉴">' +
       navLink("#/home", "home", "홈") +
       navLink("#/exam-start", "exam-start", "실전 모의고사") +
+      navLink("#/pixhawk-assembly", "pixhawk-assembly", "픽스호크 멀티콥터 조립 연습") +
       navLink("#/practice-select", "practice-select", "연습") +
       navLink("#/subjects", "subjects", "과목별") +
       navLink("#/wrong", "wrong", "오답노트" + (wc ? '<span class="nav-badge">' + wc + "</span>" : "")) +
@@ -1370,6 +1400,11 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
      ========================================================= */
   function buildView() {
     var v = ui.view;
+    if (v === "pixhawk-assembly") return '<main id="main" class="page page-embed">' +
+      '<div class="embed-bar"><div class="embed-title">' + ICON_DRONE + '<span>픽스호크 멀티콥터 조립 연습</span><span class="embed-sub">Pixhawk 6X · 6C 실물 사진 인터랙티브 조립 실습</span></div>' +
+      '<a class="btn btn-outline btn-sm embed-open" href="pixhawk-assembly.html" target="_blank" rel="noopener noreferrer">새 창으로 크게 보기 ↗</a></div>' +
+      '<iframe id="pixhawkFrame" class="embed-frame" src="pixhawk-assembly.html" title="픽스호크 6X·6C 멀티콥터 조립 연습" loading="eager"></iframe>' +
+      '</main>';
     if (v === "exam-start") return '<main id="main" class="page"><div class="container">' + viewExamStart() + "</div></main>";
     if (v === "exam") return '<main id="main" class="page exam-page"><div class="container">' + viewExam() + "</div></main>";
     if (v === "result") return '<main id="main" class="page"><div class="container">' + viewResult() + "</div></main>";
@@ -2286,6 +2321,29 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
     lastKey = key;
     hydrateAds();
     ensureTimer();
+    syncTopbarHeight();
+    sizeEmbedFrame();
+  }
+  /* 헤더 실제 높이를 --topbar-h 에 반영 (모바일 줄바꿈·2줄 헤더에서 sticky 오프셋·임베드 높이 계산용) */
+  function syncTopbarHeight() {
+    var root = document.documentElement;
+    root.style.removeProperty("--topbar-h");
+    var tb = document.querySelector(".topbar");
+    if (!tb) return 0;
+    var h = Math.ceil(tb.getBoundingClientRect().height);
+    root.style.setProperty("--topbar-h", h + "px");
+    return h;
+  }
+  /* 조립 연습 iframe 높이를 현재 헤더·툴바를 뺀 화면 높이에 맞춤 */
+  function sizeEmbedFrame() {
+    var fr = document.getElementById("pixhawkFrame");
+    if (!fr) return;
+    var tb = document.querySelector(".topbar");
+    var bar = document.querySelector(".embed-bar");
+    var top = tb ? tb.getBoundingClientRect().height : 0;
+    var bh = bar ? bar.getBoundingClientRect().height : 0;
+    var h = Math.max(420, Math.floor(window.innerHeight - top - bh));
+    fr.style.height = h + "px";
   }
   function ensureTimer() {
     if (timerHandle) { clearInterval(timerHandle); timerHandle = null; }
@@ -2573,6 +2631,7 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       document.addEventListener("change", onChange);
       document.addEventListener("keydown", onKey);
       window.addEventListener("hashchange", route);
+      window.addEventListener("resize", function () { syncTopbarHeight(); sizeEmbedFrame(); });
       if (window.matchMedia) {
         try { window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () { if (!store.settings.theme) { applyTheme(); render(); } }); } catch (e2) { /* old browsers */ }
       }
