@@ -260,6 +260,17 @@ html[data-theme="dark"] .cat-3 { background: #3d2a12; color: #f6c28b; }
 .hero .btn-outline:hover { background: rgba(255,255,255,.18); }
 .hero-facts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .hero-fact { display: inline-flex; align-items: center; gap: 5px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.22); padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+/* 오렌지 히어로 — 픽스호크 멀티콥터 조립 실습 (파란 히어로와 같은 규격, 배경만 오렌지/앰버) */
+.hero-pixhawk {
+  margin-top: 18px;
+  background:
+    radial-gradient(circle at 86% 10%, rgba(255,220,150,.34), transparent 46%),
+    linear-gradient(125deg, #7C2D12 0%, #C2410C 48%, #EA580C 100%);
+}
+.hero-pixhawk::after { background: radial-gradient(circle, rgba(255,200,120,.40), transparent 62%); }
+.hero-pixhawk .hero-kicker { color: #ffe3c4; }
+.hero-pixhawk p { color: #fff1e4; }
+.hero-pixhawk .hero-fact { background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.28); }
 
 /* ---------- section title ---------- */
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 26px 0 12px; }
@@ -396,7 +407,7 @@ html[data-theme="dark"] .ad-banner { box-shadow: 0 4px 16px rgba(0, 0, 0, .5); }
 
 /* ---------- sponsor slot ---------- */
 .sponsor-card {
-  display: flex; align-items: center; gap: 18px; flex-wrap: wrap;
+  display: flex; align-items: center; gap: 18px; flex-wrap: wrap; margin-top: 24px;
   background: linear-gradient(120deg, var(--navy-800), var(--blue-600) 90%); color: #fff;
   border-radius: var(--radius-lg); padding: 22px 24px; box-shadow: var(--shadow-md);
 }
@@ -1441,6 +1452,17 @@ html[data-theme="dark"] .explain-src.aiextra { background: #4a3212; color: #ffcf
       '<div class="hero-actions">' +
       (active ? '<a class="btn btn-primary btn-lg" href="' + contHref + '">▶ ' + esc(contLabel) + "</a>" : '<a class="btn btn-primary btn-lg" href="#/exam-start">실전 모의고사 시작하기 →</a>') +
       (active ? '<a class="btn btn-outline btn-lg" href="#/exam-start">새 모의고사 보기</a>' : '<a class="btn btn-outline btn-lg" href="#/practice-select">연습 모드</a>') +
+      "</div></div></div></section>";
+    /* 오렌지 히어로 — 픽스호크 6X · 6C 멀티콥터 조립 실습 */
+    h += '<section class="hero hero-pixhawk">' +
+      '<div class="hero-grid"><div style="flex:1;min-width:260px">' +
+      '<div class="hero-kicker">청년항공 · PIXHAWK ASSEMBLY</div>' +
+      "<h1>픽스호크 6X · 6C<br>멀티콥터 조립, 손으로 먼저 연습하자!</h1>" +
+      "<p>실물 Holybro 보드·부품 사진 위에서 장착 → 배선 → TX16S 조종기 → Mission Planner → 파라미터 → 캘리브레이션 → 모터 시험까지 순서대로 연습합니다. CaddxFPV GM3 3축 짐벌 연결까지 포함!</p>" +
+      '<div class="hero-facts"><span class="hero-fact">Pixhawk 6X · 6C 지원</span><span class="hero-fact">7단계 · 57항목 실습</span><span class="hero-fact">TX16S · 짐벌 연결</span><span class="hero-fact">실물 사진 · 자동 저장</span></div>' +
+      '<div class="hero-actions">' +
+      '<a class="btn btn-primary btn-lg" href="#/pixhawk-assembly">조립 연습 시작하기 →</a>' +
+      '<a class="btn btn-outline btn-lg" href="pixhawk-assembly.html" target="_blank" rel="noopener noreferrer">새 창으로 크게 보기 ↗</a>' +
       "</div></div></div></section>";
     /* ① 홈 상단 배너 — "지금까지와는 다른! 드론 교육원" (AD_CONFIG.slots.homeTop) */
     h += adSlot("homeTop");
